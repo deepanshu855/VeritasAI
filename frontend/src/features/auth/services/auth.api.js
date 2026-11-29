@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_BASE = import.meta.env.VITE_API_URL || "https://veritasai-v214.onrender.com";
 
 const instance = axios.create({
   baseURL: `${API_BASE}/api/auth`,

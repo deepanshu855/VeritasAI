@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_BASE = import.meta.env.VITE_API_URL || "https://veritasai-v214.onrender.com";
 
 let socket = null;
 
