@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import { getErrorMessage } from "../../shared/utils/getErrorMessage";
 import { getFileStatus, uploadFile } from "../services/chat.api";
 import {
   addAttachment,
@@ -70,10 +72,16 @@ export function useFileUpload(chatId) {
 
         if (Date.now() - startedAt > POLL_TIMEOUT_MS) {
           stopPolling(localId);
+          const timeoutMsg = "Taking too long";
+          toast.error(timeoutMsg, {
+            toastId: timeoutMsg,
+            role: "alert",
+            autoClose: 5000,
+          });
           dispatch(
             updateAttachment({
               localId,
-              patch: { status: "failed", errorMessage: "Taking too long" },
+              patch: { status: "failed", errorMessage: timeoutMsg },
             }),
           );
           return;
@@ -93,13 +101,23 @@ export function useFileUpload(chatId) {
           }
           if (status === "failed") {
             stopPolling(localId);
+            const failMsg = getErrorMessage(
+              data?.file?.errorMessage
+                ? { message: data.file.errorMessage }
+                : null,
+              "File processing failed",
+            );
+            toast.error(failMsg, {
+              toastId: failMsg,
+              role: "alert",
+              autoClose: 5000,
+            });
             dispatch(
               updateAttachment({
                 localId,
                 patch: {
                   status: "failed",
-                  errorMessage:
-                    data?.file?.errorMessage || "File processing failed",
+                  errorMessage: failMsg,
                 },
               }),
             );
@@ -189,8 +207,12 @@ export function useFileUpload(chatId) {
             pollStatus(localId, chatId, uploaded.fileId, Date.now());
           }
         } catch (err) {
-          const serverMsg =
-            err.response?.data?.message || "Upload failed";
+          const serverMsg = getErrorMessage(err, "Upload failed");
+          toast.error(serverMsg, {
+            toastId: serverMsg,
+            role: "alert",
+            autoClose: 5000,
+          });
           dispatch(
             updateAttachment({
               localId,

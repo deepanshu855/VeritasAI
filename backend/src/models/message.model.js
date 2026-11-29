@@ -22,6 +22,15 @@ const messageSchema = new mongoose.Schema(
         ref: "File",
       },
     ],
+    // sources of an AI answer (document answers only; web and direct answers have none)
+    citations: [
+      {
+        _id: false,
+        number: { type: Number, required: true },
+        fileName: { type: String, default: "" },
+        pageNumber: { type: Number },
+      },
+    ],
     role: {
       type: String,
       enum: ["user", "ai"],

@@ -60,7 +60,7 @@ export const registerChatHandlers = (socket) => {
       if (controller.signal.aborted) return cancelledReply();
 
       // after the AI (from here on, a cancel is ignored)
-      await saveAiMessage({ chatId: userChat._id, content: answer });
+      await saveAiMessage({ chatId: userChat._id, content: answer, citations });
 
       socket.emit("chat:done", {
         chat: JSON.parse(JSON.stringify(userChat)),

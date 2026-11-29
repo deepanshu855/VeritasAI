@@ -1,5 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import { getErrorMessage } from "../../shared/utils/getErrorMessage";
 import { getMessages } from "../services/chat.api";
 import { cancelChatRun, sendChatMessage } from "../services/chat.socket";
 import {
@@ -60,14 +62,27 @@ export function useChat(routeChatId = null) {
           role: m.role,
           content: m.content || "",
           attachments: m.attachments || [],
-          citations: m.citations || [],
+          citations: Array.isArray(m.citations)
+            ? m.citations
+                .filter((c) => c && Number.isFinite(Number(c.number)))
+                .map((c) => ({
+                  number: Number(c.number),
+                  fileName: c.fileName || "",
+                  pageNumber: c.pageNumber,
+                }))
+            : [],
         }));
         dispatch(
           setMessagesForChat({ chatId: routeChatId, messages: formatted }),
         );
       } catch (err) {
         if (!cancelled) {
-          console.error("Failed to load messages:", err);
+          const msg = getErrorMessage(err, "Failed to load messages.");
+          toast.error(msg, {
+            toastId: msg,
+            role: "alert",
+            autoClose: 5000,
+          });
         }
       } finally {
         if (!cancelled) {

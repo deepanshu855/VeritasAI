@@ -29,7 +29,7 @@ export const sendMessage = async (req, res, next) => {
     );
 
     // after the AI
-    await saveAiMessage({ chatId: userChat._id, content: aiResponse });
+    await saveAiMessage({ chatId: userChat._id, content: aiResponse, citations });
 
     res.status(200).json({
       success: true,

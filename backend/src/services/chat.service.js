@@ -136,9 +136,9 @@ export const prepareChat = async ({
 };
 
 // Part 2: save the AI's answer AFTER the AI has run
-export const saveAiMessage = async ({ chatId, content }) => {
+export const saveAiMessage = async ({ chatId, content, citations = [] }) => {
   if (!content) {
     throw httpError("Cannot get response, please try again later");
   }
-  return messageModel.create({ chat: chatId, content, role: "ai" });
+  return messageModel.create({ chat: chatId, content, role: "ai", citations });
 };

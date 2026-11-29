@@ -8,6 +8,7 @@ import {
 } from "../services/auth.api";
 import { setUser, setLoading, setError } from "../auth.slice";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../shared/utils/getErrorMessage";
 
 export const useAuth = () => {
   const dispatch = useDispatch();
@@ -16,16 +17,18 @@ export const useAuth = () => {
     try {
       dispatch(setLoading(true));
       const data = await registerUser({ email, username, password });
-      toast.success("Registration successful. Please log in.", {
+      const msg = "Registration successful. Please log in.";
+      toast.success(msg, {
+        toastId: msg,
+        role: "status",
         autoClose: 3000,
       });
       return data;
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.errors?.[0]?.msg ||
-        error.response?.data?.message ||
-        "Registration failed";
+      const errorMessage = getErrorMessage(error, "Registration failed.");
       toast.error(errorMessage, {
+        toastId: errorMessage,
+        role: "alert",
         autoClose: 5000,
       });
       return null;
@@ -39,17 +42,18 @@ export const useAuth = () => {
       dispatch(setLoading(true));
       const data = await loginUser({ email, password });
       dispatch(setUser(data.user));
-      toast.success("Login successfully", {
-        autoClose: 1000,
+      const msg = "Login successfully";
+      toast.success(msg, {
+        toastId: msg,
+        role: "status",
+        autoClose: 3000,
       });
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.errors?.[0]?.msg ||
-        error.response?.data?.message ||
-        "Login failed";
-
+      const errorMessage = getErrorMessage(error, "Login failed.");
       toast.error(errorMessage, {
-        autoClose: 3000,
+        toastId: errorMessage,
+        role: "alert",
+        autoClose: 5000,
       });
 
       throw error;
@@ -63,8 +67,18 @@ export const useAuth = () => {
       dispatch(setLoading(true));
       const data = await getMe();
       dispatch(setUser(data.user));
-    } catch {
-      // User is not authenticated
+    } catch (error) {
+      if (error?.response?.status !== 401) {
+        const errorMessage = getErrorMessage(
+          error,
+          "Could not verify session.",
+        );
+        toast.error(errorMessage, {
+          toastId: errorMessage,
+          role: "alert",
+          autoClose: 5000,
+        });
+      }
     } finally {
       dispatch(setLoading(false));
     }
@@ -75,13 +89,20 @@ export const useAuth = () => {
       dispatch(setLoading(true));
       await logout();
       dispatch(setUser(null));
-      toast.success("Logout successfully", {
-        autoClose: 1000,
+      const msg = "Logout successfully";
+      toast.success(msg, {
+        toastId: msg,
+        role: "status",
+        autoClose: 3000,
       });
     } catch (error) {
-      const errorMessage = error.response?.data?.message || "Logout failed";
-
+      const errorMessage = getErrorMessage(error, "Logout failed.");
       dispatch(setError(errorMessage));
+      toast.error(errorMessage, {
+        toastId: errorMessage,
+        role: "alert",
+        autoClose: 5000,
+      });
     } finally {
       dispatch(setLoading(false));
     }

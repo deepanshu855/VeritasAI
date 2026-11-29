@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { setUser } from "../../auth/auth.slice";
+import { getErrorMessage } from "../../shared/utils/getErrorMessage";
 import {
   connectSocket,
   disconnectSocket,
@@ -51,12 +53,30 @@ export function useChatSocket() {
       onConnectError((err) => {
         const msg = err?.message || "";
         if (/unauth/i.test(msg)) {
+          const errMsg = getErrorMessage(
+            err,
+            "Session expired. Please log in again.",
+          );
+          toast.error(errMsg, {
+            toastId: errMsg,
+            role: "alert",
+            autoClose: 5000,
+          });
           disconnectSocket();
           dispatch(resetChatState());
           dispatch(setUser(null));
           navigate("/login", { replace: true });
           return;
         }
+        const errMsg = getErrorMessage(
+          err,
+          "Cannot reach the server. Check your connection.",
+        );
+        toast.error(errMsg, {
+          toastId: errMsg,
+          role: "alert",
+          autoClose: 5000,
+        });
         dispatch(setSocketStatus("reconnecting"));
       }),
       onChatProgress(({ stage }) => {
@@ -75,11 +95,16 @@ export function useChatSocket() {
         }
       }),
       onChatError((payload) => {
-        dispatch(
-          finishRunError(
-            payload?.message || "Something went wrong, please try again.",
-          ),
+        const errMsg = getErrorMessage(
+          payload,
+          "Something went wrong, please try again.",
         );
+        toast.error(errMsg, {
+          toastId: errMsg,
+          role: "alert",
+          autoClose: 5000,
+        });
+        dispatch(finishRunError(errMsg));
       }),
       onChatCancelled((payload) => {
         dispatch(finishRunCancelled(payload || {}));

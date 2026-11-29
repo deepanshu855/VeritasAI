@@ -1,7 +1,9 @@
 import { useCallback, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { useAuth } from "../../auth/hooks/useAuth";
+import { getErrorMessage } from "../../shared/utils/getErrorMessage";
 import { deleteChat, getChats } from "../services/chat.api";
 import { disconnectSocket } from "../services/chat.socket";
 import {
@@ -42,7 +44,12 @@ export function useChatList() {
         .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
       dispatch(setConversations(sorted));
     } catch (err) {
-      console.error("Failed to load chats:", err);
+      const msg = getErrorMessage(err, "Failed to load chats.");
+      toast.error(msg, {
+        toastId: msg,
+        role: "alert",
+        autoClose: 5000,
+      });
     } finally {
       dispatch(setLoadingChats(false));
     }
@@ -76,7 +83,12 @@ export function useChatList() {
           navigate("/chat");
         }
       } catch (err) {
-        console.error("Failed to delete chat:", err);
+        const msg = getErrorMessage(err, "Failed to delete chat.");
+        toast.error(msg, {
+          toastId: msg,
+          role: "alert",
+          autoClose: 5000,
+        });
       }
     },
     [dispatch, activeChatId, navigate],
